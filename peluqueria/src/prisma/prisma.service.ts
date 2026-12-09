@@ -5,7 +5,7 @@ import { config } from 'dotenv';
 import { resolve } from 'node:path';
 
 // Las credenciales se mantienen dentro de src y fuera del control de versiones.
-config({ path: resolve(process.cwd(), 'src/.env') });
+config({ path: resolve(process.cwd(), 'src/.env'), quiet: true });
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
