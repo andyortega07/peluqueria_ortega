@@ -30,12 +30,27 @@ describe('AppController (e2e)', () => {
       .expect('Hello World!');
   });
 
-  it('/roles (GET) y validación de DTO (POST)', async () => {
+  it('valida los DTO de roles, usuarios y servicios', async () => {
     await request(app.getHttpServer()).get('/roles').expect(200);
 
     await request(app.getHttpServer())
       .post('/roles')
-      .send({ name: '', campoNoPermitido: true })
+      .send({ name: '   ' })
+      .expect(400);
+
+    await request(app.getHttpServer())
+      .post('/users')
+      .send({
+        firstName: '   ',
+        lastName: 'Ortega',
+        email: 'validacion@example.com',
+        password: 'Clave1234',
+      })
+      .expect(400);
+
+    await request(app.getHttpServer())
+      .post('/services')
+      .send({ name: '   ', durationMinutes: 30, price: '10.00' })
       .expect(400);
   });
 

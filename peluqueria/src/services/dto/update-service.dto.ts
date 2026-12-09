@@ -14,6 +14,7 @@ export class UpdateServiceDto {
   @IsString()
   @MinLength(1)
   @MaxLength(120)
+  @Matches(/\S/, { message: 'El nombre del servicio no puede estar vacío' })
   name?: string;
 
   @IsOptional()

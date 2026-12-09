@@ -1,9 +1,16 @@
-import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class CreateRoleDto {
   @IsString()
   @MinLength(1)
   @MaxLength(80)
+  @Matches(/\S/, { message: 'El nombre del rol no puede estar vacío' })
   name!: string;
 
   @IsOptional()
