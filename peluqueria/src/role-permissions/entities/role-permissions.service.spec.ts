@@ -7,7 +7,10 @@ describe('RolePermissionService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [RolePermissionService, { provide: PrismaService, useValue: {} }],
+      providers: [
+        RolePermissionService,
+        { provide: PrismaService, useValue: {} },
+      ],
     }).compile();
 
     service = module.get<RolePermissionService>(RolePermissionService);

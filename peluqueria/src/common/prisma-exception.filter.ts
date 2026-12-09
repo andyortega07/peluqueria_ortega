@@ -1,7 +1,6 @@
 import {
   ArgumentsHost,
   Catch,
-  ConflictException,
   ExceptionFilter,
   HttpStatus,
   Logger,
@@ -13,7 +12,10 @@ import { Response } from 'express';
 export class PrismaExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(PrismaExceptionFilter.name);
 
-  catch(exception: Prisma.PrismaClientKnownRequestError, host: ArgumentsHost): void {
+  catch(
+    exception: Prisma.PrismaClientKnownRequestError,
+    host: ArgumentsHost,
+  ): void {
     const response = host.switchToHttp().getResponse<Response>();
     if (exception.code === 'P2002') {
       response.status(HttpStatus.CONFLICT).json({

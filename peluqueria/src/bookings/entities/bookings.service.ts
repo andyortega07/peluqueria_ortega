@@ -9,7 +9,9 @@ export class BookingService extends CrudService {
       model: 'booking',
       softDelete: true,
       include: {
-        user: { select: { id: true, first_name: true, last_name: true, email: true } },
+        user: {
+          select: { id: true, first_name: true, last_name: true, email: true },
+        },
         employee: true,
         service: true,
         payments: true,

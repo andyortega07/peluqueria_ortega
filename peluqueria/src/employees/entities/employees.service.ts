@@ -9,7 +9,15 @@ export class EmployeeService extends CrudService {
       model: 'employee',
       softDelete: true,
       include: {
-        user: { select: { id: true, first_name: true, last_name: true, email: true, is_active: true } },
+        user: {
+          select: {
+            id: true,
+            first_name: true,
+            last_name: true,
+            email: true,
+            is_active: true,
+          },
+        },
         employee_services: { include: { service: true } },
         schedules: true,
       },

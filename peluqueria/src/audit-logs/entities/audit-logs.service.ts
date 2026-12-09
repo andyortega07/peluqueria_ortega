@@ -8,7 +8,9 @@ export class AuditLogService extends CrudService {
     super(prisma, {
       model: 'auditLog',
       include: {
-        actor_user: { select: { id: true, first_name: true, last_name: true, email: true } },
+        actor_user: {
+          select: { id: true, first_name: true, last_name: true, email: true },
+        },
         actor_employee: true,
       },
     });

@@ -9,11 +9,16 @@ config({ path: resolve(process.cwd(), 'src/.env') });
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
-  throw new Error('DATABASE_URL no está configurada. Revisa peluqueria/src/.env.');
+  throw new Error(
+    'DATABASE_URL no está configurada. Revisa peluqueria/src/.env.',
+  );
 }
 
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+export class PrismaService
+  extends PrismaClient
+  implements OnModuleInit, OnModuleDestroy
+{
   constructor() {
     super({ adapter: new PrismaPg({ connectionString }) });
   }

@@ -8,6 +8,14 @@ export interface CrudOptions {
   include?: Record<string, unknown>;
 }
 
+interface PrismaDelegate {
+  findMany(args: Record<string, unknown>): Promise<unknown[]>;
+  findUnique(args: Record<string, unknown>): Promise<unknown>;
+  create(args: Record<string, unknown>): Promise<unknown>;
+  update(args: Record<string, unknown>): Promise<unknown>;
+  delete(args: Record<string, unknown>): Promise<unknown>;
+}
+
 export function toPrismaData(input: object): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const [key, raw] of Object.entries(input)) {
@@ -18,7 +26,14 @@ export function toPrismaData(input: object): Record<string, unknown> {
     } else if (field === 'id' || field.endsWith('_id')) {
       result[field] = BigInt(raw as string | number);
     } else if (
-      ['starts_at', 'ends_at', 'cancelled_at', 'paid_at', 'created_at', 'updated_at'].includes(field)
+      [
+        'starts_at',
+        'ends_at',
+        'cancelled_at',
+        'paid_at',
+        'created_at',
+        'updated_at',
+      ].includes(field)
     ) {
       result[field] = new Date(raw as string | number);
     } else if (['valid_from', 'valid_until'].includes(field)) {
@@ -38,8 +53,9 @@ export abstract class CrudService {
     private readonly options: CrudOptions,
   ) {}
 
-  private delegate(): any {
-    return (this.prisma as any)[this.options.model];
+  private delegate(): PrismaDelegate {
+    const client = this.prisma as unknown as Record<string, unknown>;
+    return client[this.options.model] as PrismaDelegate;
   }
 
   private activeWhere(): Record<string, unknown> {
@@ -49,27 +65,31 @@ export abstract class CrudService {
   private uniqueWhere(identifier: string | string[]): Record<string, unknown> {
     const fields = this.options.idFields ?? ['id'];
     const values = Array.isArray(identifier) ? identifier : [identifier];
-    if (fields.length !== values.length) throw new NotFoundException('Registro no encontrado');
-    const compound = Object.fromEntries(fields.map((field, index) => [field, BigInt(values[index])]));
+    if (fields.length !== values.length)
+      throw new NotFoundException('Registro no encontrado');
+    const compound = Object.fromEntries(
+      fields.map((field, index) => [field, BigInt(values[index])]),
+    );
     return fields.length === 1 ? compound : { [fields.join('_')]: compound };
   }
 
   async findAll(): Promise<unknown[]> {
-    return this.delegate().findMany({
+    return await this.delegate().findMany({
       where: this.activeWhere(),
       ...(this.options.include ? { include: this.options.include } : {}),
-      orderBy: this.options.idFields?.length === 2
-        ? this.options.idFields.map((field) => ({ [field]: 'asc' }))
-        : { [this.options.idFields?.[0] ?? 'id']: 'asc' },
+      orderBy:
+        this.options.idFields?.length === 2
+          ? this.options.idFields.map((field) => ({ [field]: 'asc' }))
+          : { [this.options.idFields?.[0] ?? 'id']: 'asc' },
       take: 100,
     });
   }
 
   async findOne(identifier: string | string[]): Promise<unknown> {
-    const record = await this.delegate().findUnique({
+    const record = (await this.delegate().findUnique({
       where: this.uniqueWhere(identifier),
       ...(this.options.include ? { include: this.options.include } : {}),
-    });
+    })) as Record<string, unknown> | null;
     if (!record || (this.options.softDelete && record.deleted_at !== null)) {
       throw new NotFoundException('Registro no encontrado');
     }
@@ -77,7 +97,7 @@ export abstract class CrudService {
   }
 
   async create(dto: object): Promise<unknown> {
-    return this.delegate().create({
+    return await this.delegate().create({
       data: toPrismaData(dto),
       ...(this.options.include ? { include: this.options.include } : {}),
     });
@@ -85,7 +105,7 @@ export abstract class CrudService {
 
   async update(identifier: string | string[], dto: object): Promise<unknown> {
     await this.findOne(identifier);
-    return this.delegate().update({
+    return await this.delegate().update({
       where: this.uniqueWhere(identifier),
       data: toPrismaData(dto),
       ...(this.options.include ? { include: this.options.include } : {}),

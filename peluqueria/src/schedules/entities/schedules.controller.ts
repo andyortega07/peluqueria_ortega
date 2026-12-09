@@ -1,4 +1,12 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { CreateScheduleDto } from '../dto/create-schedule.dto';
 import { UpdateScheduleDto } from '../dto/update-schedule.dto';
 import { ScheduleService } from './schedules.service';
@@ -24,7 +32,10 @@ export class ScheduleController {
   }
 
   @Patch(':id')
-  update(@Param('id', ParseBigIntPipe) id: string, @Body() dto: UpdateScheduleDto) {
+  update(
+    @Param('id', ParseBigIntPipe) id: string,
+    @Body() dto: UpdateScheduleDto,
+  ) {
     return this.scheduleService.update(id, dto);
   }
 

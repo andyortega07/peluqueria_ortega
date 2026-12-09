@@ -5,6 +5,9 @@ import { PrismaService } from '../../prisma/prisma.service';
 @Injectable()
 export class RolePermissionService extends CrudService {
   constructor(prisma: PrismaService) {
-    super(prisma, { model: 'rolePermission', idFields: ['role_id', 'permission_id'] });
+    super(prisma, {
+      model: 'rolePermission',
+      idFields: ['role_id', 'permission_id'],
+    });
   }
 }

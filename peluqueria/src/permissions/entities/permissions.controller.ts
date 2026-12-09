@@ -1,4 +1,12 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { CreatePermissionDto } from '../dto/create-permission.dto';
 import { UpdatePermissionDto } from '../dto/update-permission.dto';
 import { PermissionService } from './permissions.service';
@@ -24,7 +32,10 @@ export class PermissionController {
   }
 
   @Patch(':id')
-  update(@Param('id', ParseBigIntPipe) id: string, @Body() dto: UpdatePermissionDto) {
+  update(
+    @Param('id', ParseBigIntPipe) id: string,
+    @Body() dto: UpdatePermissionDto,
+  ) {
     return this.permissionService.update(id, dto);
   }
 

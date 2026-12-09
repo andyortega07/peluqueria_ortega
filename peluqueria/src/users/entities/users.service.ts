@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -11,10 +15,14 @@ const userRelations = {
     include: {
       employee_services: { include: { service: true } },
       schedules: true,
-      bookings: { include: { service: true, payments: true, rescheduled_to: true } },
+      bookings: {
+        include: { service: true, payments: true, rescheduled_to: true },
+      },
       user_roles: {
         include: {
-          role: { include: { role_permissions: { include: { permission: true } } } },
+          role: {
+            include: { role_permissions: { include: { permission: true } } },
+          },
         },
       },
       audit_logs: true,
@@ -22,12 +30,16 @@ const userRelations = {
   },
   user_roles: {
     include: {
-      role: { include: { role_permissions: { include: { permission: true } } } },
+      role: {
+        include: { role_permissions: { include: { permission: true } } },
+      },
     },
   },
   assigned_user_roles: {
     include: {
-      role: { include: { role_permissions: { include: { permission: true } } } },
+      role: {
+        include: { role_permissions: { include: { permission: true } } },
+      },
     },
   },
   bookings: {
@@ -56,7 +68,10 @@ export class UserService extends CrudService {
     const { password, ...userFields } = input;
     const passwordHash = await this.hashPassword(String(password));
     return this.database.user.create({
-      data: { ...toPrismaData(userFields), password_hash: passwordHash } as Prisma.UserUncheckedCreateInput,
+      data: {
+        ...toPrismaData(userFields),
+        password_hash: passwordHash,
+      } as Prisma.UserUncheckedCreateInput,
       include: {
         employee: true,
         user_roles: { include: { role: true } },
@@ -64,14 +79,24 @@ export class UserService extends CrudService {
     });
   }
 
-  override async update(identifier: string | string[], dto: object): Promise<unknown> {
+  override async update(
+    identifier: string | string[],
+    dto: object,
+  ): Promise<unknown> {
     await this.findOne(identifier);
     const input = dto as Record<string, unknown>;
     const { password, ...userFields } = input;
     const data = toPrismaData(userFields);
-    if (password !== undefined) data.password_hash = await this.hashPassword(String(password));
+    if (password !== undefined) {
+      if (typeof password !== 'string') {
+        throw new BadRequestException('La contraseña debe ser texto');
+      }
+      data.password_hash = await this.hashPassword(password);
+    }
     return this.database.user.update({
-      where: { id: BigInt(Array.isArray(identifier) ? identifier[0] : identifier) },
+      where: {
+        id: BigInt(Array.isArray(identifier) ? identifier[0] : identifier),
+      },
       data,
       include: {
         employee: true,
@@ -95,7 +120,10 @@ export class UserService extends CrudService {
     }
     const suppliedHash = (await scryptAsync(dto.password, salt, 64)) as Buffer;
     const expectedHash = Buffer.from(storedHash, 'hex');
-    if (expectedHash.length !== suppliedHash.length || !timingSafeEqual(expectedHash, suppliedHash)) {
+    if (
+      expectedHash.length !== suppliedHash.length ||
+      !timingSafeEqual(expectedHash, suppliedHash)
+    ) {
       throw new UnauthorizedException('Correo o contraseña incorrectos');
     }
     return user;
