@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+**/.DS_Store
+**/.git-nested-backup/
+.claude/
+.windsurf/
+# Keep environment variables out of version control
+.env
+peluqueria/src/.env
+
+/generated/prisma

@@ -1,0 +1,19 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { BookingService } from './bookings.service';
+import { PrismaService } from '../../prisma/prisma.service';
+
+describe('BookingService', () => {
+  let service: BookingService;
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [BookingService, { provide: PrismaService, useValue: {} }],
+    }).compile();
+
+    service = module.get<BookingService>(BookingService);
+  });
+
+  it('is defined', () => {
+    expect(service).toBeDefined();
+  });
+});

@@ -1,0 +1,286 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  in_progress
+  completed
+  cancelled
+  no_show
+
+  @@map("booking_status")
+}
+
+enum CancellationSolution {
+  reschedule
+  refund
+
+  @@map("cancellation_solution")
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  refunded
+  failed
+
+  @@map("payment_status")
+}
+
+enum PaymentMethod {
+  cash
+  card
+  bank_transfer
+  other
+
+  @@map("payment_method")
+}
+
+enum AuditEntityType {
+  user
+  employee
+  role
+  permission
+  booking
+  payment
+  service
+  schedule
+  employee_service
+
+  @@map("audit_entity_type")
+}
+
+model Role {
+  id          BigInt    @id @default(autoincrement())
+  name        String    @unique @db.VarChar(80)
+  description String?   @db.Text
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  deleted_at  DateTime? @db.Timestamptz(6)
+
+  user_roles       UserRole[]
+  role_permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model User {
+  id            BigInt    @id @default(autoincrement())
+  first_name    String    @db.VarChar(100)
+  last_name     String    @db.VarChar(100)
+  email         String    @unique @db.VarChar(255)
+  phone         String?   @db.VarChar(30)
+  password_hash String    @db.VarChar(255)
+  is_active     Boolean   @default(true)
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime  @updatedAt @db.Timestamptz(6)
+  deleted_at    DateTime? @db.Timestamptz(6)
+
+  employee            Employee?
+  user_roles          UserRole[] @relation("UserRoles")
+  assigned_user_roles UserRole[] @relation("UserRoleAssignedBy")
+  bookings            Booking[]  @relation("BookingUser")
+  audit_logs          AuditLog[] @relation("AuditActorUser")
+
+  @@map("users")
+}
+
+model Employee {
+  id         BigInt    @id @default(autoincrement())
+  first_name String    @db.VarChar(100)
+  last_name  String    @db.VarChar(100)
+  email      String    @unique @db.VarChar(255)
+  phone      String?   @db.VarChar(30)
+  is_active  Boolean   @default(true)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime  @updatedAt @db.Timestamptz(6)
+  deleted_at DateTime? @db.Timestamptz(6)
+
+  // Employees share their primary key with the corresponding user account.
+  user User? @relation(fields: [id], references: [id], onDelete: Cascade)
+
+  user_roles        UserRole[]        @relation("UserRoleAssignedByEmployee")
+  bookings          Booking[]         @relation("BookingEmployee")
+  employee_services EmployeeService[]
+  schedules         Schedule[]
+  audit_logs        AuditLog[]        @relation("AuditActorEmployee")
+
+  @@map("employees")
+}
+
+model Permission {
+  id          BigInt    @id @default(autoincrement())
+  name        String    @unique @db.VarChar(100)
+  description String?   @db.Text
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  deleted_at  DateTime? @db.Timestamptz(6)
+
+  role_permissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  user_id                 BigInt
+  role_id                 BigInt
+  assigned_at             DateTime @default(now()) @db.Timestamptz(6)
+  assigned_by_user_id     BigInt?
+  assigned_by_employee_id BigInt?
+
+  user User @relation("UserRoles", fields: [user_id], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [role_id], references: [id], onDelete: Cascade)
+
+  assigned_by_user     User?     @relation("UserRoleAssignedBy", fields: [assigned_by_user_id], references: [id], onDelete: SetNull)
+  assigned_by_employee Employee? @relation("UserRoleAssignedByEmployee", fields: [assigned_by_employee_id], references: [id], onDelete: SetNull)
+
+  @@id([user_id, role_id])
+  @@index([role_id])
+  @@index([assigned_by_user_id])
+  @@index([assigned_by_employee_id])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  role_id       BigInt
+  permission_id BigInt
+  assigned_at   DateTime @default(now()) @db.Timestamptz(6)
+
+  role       Role       @relation(fields: [role_id], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permission_id], references: [id], onDelete: Cascade)
+
+  @@id([role_id, permission_id])
+  @@index([permission_id])
+  @@map("role_permissions")
+}
+
+model Service {
+  id               BigInt    @id @default(autoincrement())
+  name             String    @unique @db.VarChar(120)
+  description      String?   @db.Text
+  duration_minutes Int
+  price            Decimal   @db.Decimal(10, 2)
+  is_active        Boolean   @default(true)
+  created_at       DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime  @updatedAt @db.Timestamptz(6)
+  deleted_at       DateTime? @db.Timestamptz(6)
+
+  employee_services EmployeeService[]
+  bookings          Booking[]
+
+  @@map("services")
+}
+
+model EmployeeService {
+  employee_id BigInt
+  service_id  BigInt
+  assigned_at DateTime @default(now()) @db.Timestamptz(6)
+
+  employee Employee @relation(fields: [employee_id], references: [id], onDelete: Cascade)
+  service  Service  @relation(fields: [service_id], references: [id], onDelete: Cascade)
+
+  @@id([employee_id, service_id])
+  @@index([service_id])
+  @@map("employee_services")
+}
+
+model Booking {
+  id                        BigInt                @id @default(autoincrement())
+  user_id                   BigInt
+  employee_id               BigInt?
+  service_id                BigInt?
+  starts_at                 DateTime              @db.Timestamptz(6)
+  ends_at                   DateTime              @db.Timestamptz(6)
+  status                    BookingStatus         @default(pending)
+  agreed_price              Decimal               @db.Decimal(10, 2)
+  deposit_percentage        Decimal               @db.Decimal(5, 2)
+  deposit_amount            Decimal               @db.Decimal(10, 2)
+  cancellation_reason       String?               @db.Text
+  cancellation_solution     CancellationSolution?
+  rescheduled_to_booking_id BigInt?
+  cancelled_at              DateTime?             @db.Timestamptz(6)
+  created_at                DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at                DateTime              @updatedAt @db.Timestamptz(6)
+  deleted_at                DateTime?             @db.Timestamptz(6)
+
+  user           User      @relation("BookingUser", fields: [user_id], references: [id], onDelete: Restrict)
+  employee       Employee? @relation("BookingEmployee", fields: [employee_id], references: [id], onDelete: SetNull)
+  service        Service?  @relation(fields: [service_id], references: [id], onDelete: SetNull)
+  rescheduled_to Booking?  @relation("BookingReschedule", fields: [rescheduled_to_booking_id], references: [id], onDelete: SetNull)
+
+  rescheduled_from_bookings Booking[] @relation("BookingReschedule")
+  payments                  Payment[]
+
+  @@index([user_id])
+  @@index([employee_id])
+  @@index([service_id])
+  @@index([status])
+  @@index([starts_at, ends_at])
+  @@index([rescheduled_to_booking_id])
+  @@map("bookings")
+}
+
+model Payment {
+  id                 BigInt         @id @default(autoincrement())
+  booking_id         BigInt
+  status             PaymentStatus  @default(pending)
+  method             PaymentMethod?
+  amount             Decimal        @db.Decimal(10, 2)
+  is_deposit         Boolean        @default(false)
+  external_reference String?        @db.VarChar(255)
+  paid_at            DateTime?      @db.Timestamptz(6)
+  created_at         DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime       @updatedAt @db.Timestamptz(6)
+  deleted_at         DateTime?      @db.Timestamptz(6)
+
+  booking Booking @relation(fields: [booking_id], references: [id], onDelete: Cascade)
+
+  @@index([booking_id])
+  @@index([status])
+  @@map("payments")
+}
+
+model Schedule {
+  id          BigInt    @id @default(autoincrement())
+  employee_id BigInt
+  day_of_week Int       @db.SmallInt
+  start_time  DateTime  @db.Time(6)
+  end_time    DateTime  @db.Time(6)
+  valid_from  DateTime  @db.Date
+  valid_until DateTime? @db.Date
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime  @updatedAt @db.Timestamptz(6)
+  deleted_at  DateTime? @db.Timestamptz(6)
+
+  employee Employee @relation(fields: [employee_id], references: [id], onDelete: Cascade)
+
+  @@index([employee_id, day_of_week])
+  @@index([valid_from, valid_until])
+  @@map("schedules")
+}
+
+model AuditLog {
+  id                BigInt          @id @default(autoincrement())
+  entity_type       AuditEntityType
+  entity_id         BigInt
+  action            String          @db.VarChar(20)
+  old_data          Json?
+  new_data          Json?
+  actor_user_id     BigInt?
+  actor_employee_id BigInt?
+  occurred_at       DateTime        @default(now()) @db.Timestamptz(6)
+  reason            String?         @db.Text
+
+  actor_user     User?     @relation("AuditActorUser", fields: [actor_user_id], references: [id], onDelete: SetNull)
+  actor_employee Employee? @relation("AuditActorEmployee", fields: [actor_employee_id], references: [id], onDelete: SetNull)
+
+  @@index([entity_type, entity_id])
+  @@index([actor_user_id])
+  @@index([actor_employee_id])
+  @@index([occurred_at])
+  @@map("audit_logs")
+}
