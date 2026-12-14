@@ -32,7 +32,6 @@ export class PermissionService {
   }
 
   async update(id: string, dto: UpdatePermissionDto) {
-    await this.findOne(id);
     return this.prisma.permission.update({
       where: { id: BigInt(id) },
       data: toPrismaData(dto) as Prisma.PermissionUncheckedUpdateInput
@@ -40,7 +39,6 @@ export class PermissionService {
   }
 
   async remove(id: string) {
-    await this.findOne(id);
     await this.prisma.permission.update({
       where: { id: BigInt(id) },
       data: { deleted_at: new Date() },

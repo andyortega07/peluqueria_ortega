@@ -32,7 +32,6 @@ export class RoleService {
   }
 
   async update(id: string, dto: UpdateRoleDto) {
-    await this.findOne(id);
     return this.prisma.role.update({
       where: { id: BigInt(id) },
       data: toPrismaData(dto) as Prisma.RoleUncheckedUpdateInput,
@@ -40,7 +39,6 @@ export class RoleService {
   }
 
   async remove(id: string) {
-    await this.findOne(id);
     await this.prisma.role.update({
       where: { id: BigInt(id) },
       data: { deleted_at: new Date() },

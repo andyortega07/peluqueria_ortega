@@ -13,7 +13,7 @@ export class EmployeeServiceService {
     return this.prisma.employeeService.findMany({
       orderBy: [{ employee_id: 'asc' }, { service_id: 'asc' }],
       take: 100,
-      include: { employee: true, service: true },
+
     });
   }
 
@@ -26,7 +26,7 @@ export class EmployeeServiceService {
           service_id: BigInt(secondId),
         },
       },
-      include: { employee: true, service: true },
+
     });
     if (record === null) throw new NotFoundException('Servicio del empleado no encontrado');
     return record;
@@ -35,13 +35,12 @@ export class EmployeeServiceService {
   create(dto: CreateEmployeeServiceDto) {
     return this.prisma.employeeService.create({
       data: toPrismaData(dto) as Prisma.EmployeeServiceUncheckedCreateInput,
-      include: { employee: true, service: true },
+
     });
   }
 
   async update(ids: string[], dto: UpdateEmployeeServiceDto) {
     const [firstId, secondId] = ids;
-    await this.findOne(ids);
     return this.prisma.employeeService.update({
       where: {
         employee_id_service_id: {
@@ -50,13 +49,12 @@ export class EmployeeServiceService {
         },
       },
       data: toPrismaData(dto) as Prisma.EmployeeServiceUncheckedUpdateInput,
-      include: { employee: true, service: true },
+
     });
   }
 
   async remove(ids: string[]) {
     const [firstId, secondId] = ids;
-    await this.findOne(ids);
     await this.prisma.employeeService.delete({
       where: {
         employee_id_service_id: {

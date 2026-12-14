@@ -14,14 +14,14 @@ export class ServiceService {
       where: { deleted_at: null },
       orderBy: { id: 'asc' },
       take: 100,
-      include: { employee_services: { include: { employee: true } } }
+
     });
   }
 
   async findOne(id: string) {
     const record = await this.prisma.service.findFirst({
       where: { id: BigInt(id), deleted_at: null },
-      include: { employee_services: { include: { employee: true } } }
+
     });
     if (record === null) throw new NotFoundException('Servicio no encontrado');
     return record;
@@ -30,21 +30,19 @@ export class ServiceService {
   create(dto: CreateServiceDto) {
     return this.prisma.service.create({
       data: toPrismaData(dto) as Prisma.ServiceUncheckedCreateInput,
-      include: { employee_services: { include: { employee: true } } }
+
     });
   }
 
   async update(id: string, dto: UpdateServiceDto) {
-    await this.findOne(id);
     return this.prisma.service.update({
       where: { id: BigInt(id) },
       data: toPrismaData(dto) as Prisma.ServiceUncheckedUpdateInput,
-      include: { employee_services: { include: { employee: true } } }
+
     });
   }
 
   async remove(id: string) {
-    await this.findOne(id);
     await this.prisma.service.update({
       where: { id: BigInt(id) },
       data: { deleted_at: new Date() },

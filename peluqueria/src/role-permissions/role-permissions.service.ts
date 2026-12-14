@@ -13,7 +13,7 @@ export class RolePermissionService {
     return this.prisma.rolePermission.findMany({
       orderBy: [{ role_id: 'asc' }, { permission_id: 'asc' }],
       take: 100,
-      include: { role: true, permission: true },
+
     });
   }
 
@@ -26,7 +26,7 @@ export class RolePermissionService {
           permission_id: BigInt(secondId),
         },
       },
-      include: { role: true, permission: true },
+
     });
     if (record === null) throw new NotFoundException('Permiso del rol no encontrado');
     return record;
@@ -35,13 +35,12 @@ export class RolePermissionService {
   create(dto: CreateRolePermissionDto) {
     return this.prisma.rolePermission.create({
       data: toPrismaData(dto) as Prisma.RolePermissionUncheckedCreateInput,
-      include: { role: true, permission: true },
+
     });
   }
 
   async update(ids: string[], dto: UpdateRolePermissionDto) {
     const [firstId, secondId] = ids;
-    await this.findOne(ids);
     return this.prisma.rolePermission.update({
       where: {
         role_id_permission_id: {
@@ -50,13 +49,12 @@ export class RolePermissionService {
         },
       },
       data: toPrismaData(dto) as Prisma.RolePermissionUncheckedUpdateInput,
-      include: { role: true, permission: true },
+
     });
   }
 
   async remove(ids: string[]) {
     const [firstId, secondId] = ids;
-    await this.findOne(ids);
     await this.prisma.rolePermission.delete({
       where: {
         role_id_permission_id: {
