@@ -4,13 +4,14 @@ import { PrismaClient } from '@prisma/client';
 import { config } from 'dotenv';
 import { resolve } from 'node:path';
 
-// Las credenciales se mantienen dentro de src y fuera del control de versiones.
-config({ path: resolve(process.cwd(), 'src/.env'), quiet: true });
-
-const connectionString = process.env.DATABASE_URL;
+// npm ejecuta los scripts desde la raíz del backend. Si el proceso hereda una
+// variable vacía, usa el valor parseado del .env en vez de tratarla como válida.
+const envResult = config({ path: resolve(process.cwd(), '.env'), quiet: true });
+const connectionString =
+  process.env.DATABASE_URL?.trim() || envResult.parsed?.DATABASE_URL?.trim();
 if (!connectionString) {
   throw new Error(
-    'DATABASE_URL no está configurada. Revisa peluqueria/src/.env.',
+    'DATABASE_URL no está configurada. Revisa el archivo .env de la raíz del backend.',
   );
 }
 

@@ -11,8 +11,12 @@ function serialize(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(serialize);
   if (value && typeof value === 'object') {
     if (value instanceof Date) return value;
-    if (value.constructor?.name === 'Decimal') {
-      return (value as { toString(): string }).toString();
+    const prototype = Object.getPrototypeOf(value);
+    if (
+      prototype !== Object.prototype &&
+      typeof (value as { toJSON?: unknown }).toJSON === 'function'
+    ) {
+      return (value as { toJSON(): unknown }).toJSON();
     }
     const result: Record<string, unknown> = {};
     for (const [key, child] of Object.entries(value)) {
