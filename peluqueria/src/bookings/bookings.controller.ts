@@ -10,7 +10,7 @@ import {
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingService } from './bookings.service';
-import { ParseBigIntPipe } from '../common/parse-bigint.pipe';
+import { ParseBigIntPipe } from '../prisma/parse-bigint.pipe';
 
 @Controller('bookings')
 export class BookingController {

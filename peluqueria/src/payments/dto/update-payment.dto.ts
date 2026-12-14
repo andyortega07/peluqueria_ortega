@@ -1,5 +1,5 @@
-import { PaymentMethod } from '../../common/enums/payment-method.enum';
-import { PaymentStatus } from '../../common/enums/payment-status.enum';
+import { PaymentMethod } from './payment-method.enum';
+import { PaymentStatus } from './payment-status.enum';
 import {
   IsBoolean,
   IsDateString,

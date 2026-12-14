@@ -1,5 +1,5 @@
-import { BookingStatus } from '../../common/enums/booking-status.enum';
-import { CancellationSolution } from '../../common/enums/cancellation-solution.enum';
+import { BookingStatus } from './booking-status.enum';
+import { CancellationSolution } from './cancellation-solution.enum';
 import {
   IsDateString,
   IsEnum,

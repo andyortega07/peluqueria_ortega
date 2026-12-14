@@ -10,7 +10,7 @@ import {
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { RoleService } from './roles.service';
-import { ParseBigIntPipe } from '../common/parse-bigint.pipe';
+import { ParseBigIntPipe } from '../prisma/parse-bigint.pipe';
 
 @Controller('roles')
 export class RoleController {

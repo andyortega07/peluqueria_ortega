@@ -10,7 +10,7 @@ import {
 import { CreateAuditLogDto } from './dto/create-audit-log.dto';
 import { UpdateAuditLogDto } from './dto/update-audit-log.dto';
 import { AuditLogService } from './audit-logs.service';
-import { ParseBigIntPipe } from '../common/parse-bigint.pipe';
+import { ParseBigIntPipe } from '../prisma/parse-bigint.pipe';
 
 @Controller('audit-logs')
 export class AuditLogController {

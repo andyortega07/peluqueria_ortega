@@ -1,4 +1,4 @@
-import { AuditEntityType } from '../../common/enums/audit-entity-type.enum';
+import { AuditEntityType } from './audit-entity-type.enum';
 import {
   IsEnum,
   IsObject,

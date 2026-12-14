@@ -1,12 +1,16 @@
 import {
   BadRequestException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { CrudService, toPrismaData } from '../common/crud.service';
+import { CreateUserDto } from './dto/create-user.dto';
+import { LoginUserDto } from './dto/login-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { toPrismaData } from '../prisma/prisma-data.mapper';
 import { PrismaService } from '../prisma/prisma.service';
 
 const scryptAsync = promisify(scrypt);
@@ -54,24 +58,34 @@ const userRelations = {
 };
 
 @Injectable()
-export class UserService extends CrudService {
-  constructor(private readonly database: PrismaService) {
-    super(database, {
-      model: 'user',
-      softDelete: true,
+export class UserService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  findAll() {
+    return this.prisma.user.findMany({
+      where: { deleted_at: null },
+      orderBy: { id: 'asc' },
+      take: 100,
       include: userRelations,
     });
   }
 
-  override async create(dto: object): Promise<unknown> {
-    const input = dto as Record<string, unknown>;
-    const { password, ...userFields } = input;
-    const passwordHash = await this.hashPassword(String(password));
-    return this.database.user.create({
+  async findOne(id: string) {
+    const user = await this.prisma.user.findFirst({
+      where: { id: BigInt(id), deleted_at: null },
+      include: userRelations,
+    });
+    if (!user) throw new NotFoundException('Usuario no encontrado');
+    return user;
+  }
+
+  async create(dto: CreateUserDto) {
+    const passwordHash = await this.hashPassword(dto.password);
+    return this.prisma.user.create({
       data: {
-        ...toPrismaData(userFields),
+        ...toPrismaData(dto) as Prisma.UserUncheckedCreateInput,
         password_hash: passwordHash,
-      } as Prisma.UserUncheckedCreateInput,
+      },
       include: {
         employee: true,
         user_roles: { include: { role: true } },
@@ -79,24 +93,14 @@ export class UserService extends CrudService {
     });
   }
 
-  override async update(
-    identifier: string | string[],
-    dto: object,
-  ): Promise<unknown> {
-    await this.findOne(identifier);
-    const input = dto as Record<string, unknown>;
-    const { password, ...userFields } = input;
-    const data = toPrismaData(userFields);
-    if (password !== undefined) {
-      if (typeof password !== 'string') {
-        throw new BadRequestException('La contraseña debe ser texto');
-      }
-      data.password_hash = await this.hashPassword(password);
-    }
-    return this.database.user.update({
-      where: {
-        id: BigInt(Array.isArray(identifier) ? identifier[0] : identifier),
-      },
+  async update(id: string, dto: UpdateUserDto) {
+    await this.findOne(id);
+    const { password, ...userFields } = dto;
+    const data = toPrismaData(userFields) as Prisma.UserUncheckedUpdateInput;
+    if (password !== undefined) data.password_hash = await this.hashPassword(password);
+
+    return this.prisma.user.update({
+      where: { id: BigInt(id) },
       data,
       include: {
         employee: true,
@@ -105,8 +109,17 @@ export class UserService extends CrudService {
     });
   }
 
-  async login(dto: { email: string; password: string }): Promise<unknown> {
-    const user = await this.database.user.findUnique({
+  async remove(id: string) {
+    await this.findOne(id);
+    await this.prisma.user.update({
+      where: { id: BigInt(id) },
+      data: { deleted_at: new Date() },
+    });
+    return { message: 'Usuario eliminado correctamente' };
+  }
+
+  async login(dto: LoginUserDto) {
+    const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
       include: userRelations,
     });
@@ -118,6 +131,7 @@ export class UserService extends CrudService {
     if (scheme !== 'scrypt' || !salt || !storedHash) {
       throw new UnauthorizedException('Correo o contraseña incorrectos');
     }
+
     const suppliedHash = (await scryptAsync(dto.password, salt, 64)) as Buffer;
     const expectedHash = Buffer.from(storedHash, 'hex');
     if (
@@ -130,8 +144,12 @@ export class UserService extends CrudService {
   }
 
   private async hashPassword(password: string): Promise<string> {
+    if (password.length < 8) {
+      throw new BadRequestException('La contraseña debe tener al menos 8 caracteres');
+    }
     const salt = randomBytes(16).toString('hex');
     const derivedKey = (await scryptAsync(password, salt, 64)) as Buffer;
     return `scrypt:${salt}:${derivedKey.toString('hex')}`;
   }
 }
+

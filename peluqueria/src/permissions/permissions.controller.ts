@@ -10,7 +10,7 @@ import {
 import { CreatePermissionDto } from './dto/create-permission.dto';
 import { UpdatePermissionDto } from './dto/update-permission.dto';
 import { PermissionService } from './permissions.service';
-import { ParseBigIntPipe } from '../common/parse-bigint.pipe';
+import { ParseBigIntPipe } from '../prisma/parse-bigint.pipe';
 
 @Controller('permissions')
 export class PermissionController {

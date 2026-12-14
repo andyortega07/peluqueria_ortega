@@ -1,4 +1,4 @@
-import { PaymentMethod } from '../../common/enums/payment-method.enum';
+import { PaymentMethod } from './payment-method.enum';
 import {
   IsBoolean,
   IsEnum,

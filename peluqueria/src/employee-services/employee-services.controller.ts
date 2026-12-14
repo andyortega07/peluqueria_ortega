@@ -10,7 +10,7 @@ import {
 import { CreateEmployeeServiceDto } from './dto/create-employee-service.dto';
 import { UpdateEmployeeServiceDto } from './dto/update-employee-service.dto';
 import { EmployeeServiceService } from './employee-services.service';
-import { ParseBigIntPipe } from '../common/parse-bigint.pipe';
+import { ParseBigIntPipe } from '../prisma/parse-bigint.pipe';
 
 @Controller('employee-services')
 export class EmployeeServiceController {
