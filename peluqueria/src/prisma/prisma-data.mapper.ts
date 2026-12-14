@@ -1,6 +1,7 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access */
 /** Converts API camelCase DTO fields to Prisma snake_case fields and DB scalar types. */
-export function toPrismaData(input: object): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
+export function toPrismaData(input: object): any {
+  const result: any = {};
 
   for (const [key, value] of Object.entries(input)) {
     if (value === undefined) continue;
@@ -11,7 +12,13 @@ export function toPrismaData(input: object): Record<string, unknown> {
     } else if (field === 'id' || field.endsWith('_id')) {
       result[field] = BigInt(value as string | number);
     } else if (
-      ['starts_at', 'ends_at', 'cancelled_at', 'paid_at', 'occurred_at'].includes(field)
+      [
+        'starts_at',
+        'ends_at',
+        'cancelled_at',
+        'paid_at',
+        'occurred_at',
+      ].includes(field)
     ) {
       result[field] = new Date(value as string | number);
     } else if (['valid_from', 'valid_until'].includes(field)) {

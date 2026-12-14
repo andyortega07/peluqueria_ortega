@@ -10,7 +10,7 @@ import {
 import { CreateRolePermissionDto } from './dto/create-role-permission.dto';
 import { UpdateRolePermissionDto } from './dto/update-role-permission.dto';
 import { RolePermissionService } from './role-permissions.service';
-import { ParseBigIntPipe } from '../prisma/parse-bigint.pipe';
+import { ParseIntPipe } from '@nestjs/common';
 
 @Controller('role-permissions')
 export class RolePermissionController {
@@ -23,8 +23,8 @@ export class RolePermissionController {
 
   @Get(':roleId/:permissionId')
   findOne(
-    @Param('roleId', ParseBigIntPipe) roleId: string,
-    @Param('permissionId', ParseBigIntPipe) permissionId: string,
+    @Param('roleId', ParseIntPipe) roleId: number,
+    @Param('permissionId', ParseIntPipe) permissionId: number,
   ) {
     return this.rolePermissionService.findOne([roleId, permissionId]);
   }
@@ -36,8 +36,8 @@ export class RolePermissionController {
 
   @Patch(':roleId/:permissionId')
   update(
-    @Param('roleId', ParseBigIntPipe) roleId: string,
-    @Param('permissionId', ParseBigIntPipe) permissionId: string,
+    @Param('roleId', ParseIntPipe) roleId: number,
+    @Param('permissionId', ParseIntPipe) permissionId: number,
     @Body() dto: UpdateRolePermissionDto,
   ) {
     return this.rolePermissionService.update([roleId, permissionId], dto);
@@ -45,8 +45,8 @@ export class RolePermissionController {
 
   @Delete(':roleId/:permissionId')
   remove(
-    @Param('roleId', ParseBigIntPipe) roleId: string,
-    @Param('permissionId', ParseBigIntPipe) permissionId: string,
+    @Param('roleId', ParseIntPipe) roleId: number,
+    @Param('permissionId', ParseIntPipe) permissionId: number,
   ) {
     return this.rolePermissionService.remove([roleId, permissionId]);
   }

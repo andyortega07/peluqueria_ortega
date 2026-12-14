@@ -1,5 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Injectable } from '@nestjs/common';
 import { CreateRolePermissionDto } from './dto/create-role-permission.dto';
 import { UpdateRolePermissionDto } from './dto/update-role-permission.dto';
 import { toPrismaData } from '../prisma/prisma-data.mapper';
@@ -13,57 +12,51 @@ export class RolePermissionService {
     return this.prisma.rolePermission.findMany({
       orderBy: [{ role_id: 'asc' }, { permission_id: 'asc' }],
       take: 100,
-
     });
   }
 
-  async findOne(ids: string[]) {
+  findOne(ids: number[]) {
     const [firstId, secondId] = ids;
-    const record = await this.prisma.rolePermission.findUnique({
+    return this.prisma.rolePermission.findUnique({
       where: {
         role_id_permission_id: {
-          role_id: BigInt(firstId),
-          permission_id: BigInt(secondId),
+          role_id: firstId,
+          permission_id: secondId,
         },
       },
-
     });
-    if (record === null) throw new NotFoundException('Permiso del rol no encontrado');
-    return record;
   }
 
   create(dto: CreateRolePermissionDto) {
     return this.prisma.rolePermission.create({
-      data: toPrismaData(dto) as Prisma.RolePermissionUncheckedCreateInput,
-
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      data: toPrismaData(dto),
     });
   }
 
-  async update(ids: string[], dto: UpdateRolePermissionDto) {
+  update(ids: number[], dto: UpdateRolePermissionDto) {
     const [firstId, secondId] = ids;
     return this.prisma.rolePermission.update({
       where: {
         role_id_permission_id: {
-          role_id: BigInt(firstId),
-          permission_id: BigInt(secondId),
+          role_id: firstId,
+          permission_id: secondId,
         },
       },
-      data: toPrismaData(dto) as Prisma.RolePermissionUncheckedUpdateInput,
-
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      data: toPrismaData(dto),
     });
   }
 
-  async remove(ids: string[]) {
+  remove(ids: number[]) {
     const [firstId, secondId] = ids;
-    await this.prisma.rolePermission.delete({
+    return this.prisma.rolePermission.delete({
       where: {
         role_id_permission_id: {
-          role_id: BigInt(firstId),
-          permission_id: BigInt(secondId),
+          role_id: firstId,
+          permission_id: secondId,
         },
       },
     });
-    return { message: 'Permiso del rol eliminado correctamente' };
   }
 }
-

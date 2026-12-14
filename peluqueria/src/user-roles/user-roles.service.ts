@@ -1,5 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Injectable } from '@nestjs/common';
 import { CreateUserRoleDto } from './dto/create-user-role.dto';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto';
 import { toPrismaData } from '../prisma/prisma-data.mapper';
@@ -13,57 +12,51 @@ export class UserRoleService {
     return this.prisma.userRole.findMany({
       orderBy: [{ user_id: 'asc' }, { role_id: 'asc' }],
       take: 100,
-
     });
   }
 
-  async findOne(ids: string[]) {
+  findOne(ids: number[]) {
     const [firstId, secondId] = ids;
-    const record = await this.prisma.userRole.findUnique({
+    return this.prisma.userRole.findUnique({
       where: {
         user_id_role_id: {
-          user_id: BigInt(firstId),
-          role_id: BigInt(secondId),
+          user_id: firstId,
+          role_id: secondId,
         },
       },
-
     });
-    if (record === null) throw new NotFoundException('Asignación de rol de usuario no encontrado');
-    return record;
   }
 
   create(dto: CreateUserRoleDto) {
     return this.prisma.userRole.create({
-      data: toPrismaData(dto) as Prisma.UserRoleUncheckedCreateInput,
-
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      data: toPrismaData(dto),
     });
   }
 
-  async update(ids: string[], dto: UpdateUserRoleDto) {
+  update(ids: number[], dto: UpdateUserRoleDto) {
     const [firstId, secondId] = ids;
     return this.prisma.userRole.update({
       where: {
         user_id_role_id: {
-          user_id: BigInt(firstId),
-          role_id: BigInt(secondId),
+          user_id: firstId,
+          role_id: secondId,
         },
       },
-      data: toPrismaData(dto) as Prisma.UserRoleUncheckedUpdateInput,
-
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      data: toPrismaData(dto),
     });
   }
 
-  async remove(ids: string[]) {
+  remove(ids: number[]) {
     const [firstId, secondId] = ids;
-    await this.prisma.userRole.delete({
+    return this.prisma.userRole.delete({
       where: {
         user_id_role_id: {
-          user_id: BigInt(firstId),
-          role_id: BigInt(secondId),
+          user_id: firstId,
+          role_id: secondId,
         },
       },
     });
-    return { message: 'Asignación de rol de usuario eliminado correctamente' };
   }
 }
-

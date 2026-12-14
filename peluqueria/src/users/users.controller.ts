@@ -3,27 +3,18 @@ import {
   Controller,
   Delete,
   Get,
-  HttpCode,
-  HttpStatus,
   Param,
   Patch,
   Post,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { LoginUserDto } from './dto/login-user.dto';
 import { UserService } from './users.service';
-import { ParseBigIntPipe } from '../prisma/parse-bigint.pipe';
+import { ParseIntPipe } from '@nestjs/common';
 
 @Controller('users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
-
-  @Post('login')
-  @HttpCode(HttpStatus.OK)
-  login(@Body() dto: LoginUserDto) {
-    return this.userService.login(dto);
-  }
 
   @Get()
   findAll() {
@@ -31,7 +22,7 @@ export class UserController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseBigIntPipe) id: string) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.userService.findOne(id);
   }
 
@@ -41,12 +32,12 @@ export class UserController {
   }
 
   @Patch(':id')
-  update(@Param('id', ParseBigIntPipe) id: string, @Body() dto: UpdateUserDto) {
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateUserDto) {
     return this.userService.update(id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseBigIntPipe) id: string) {
+  remove(@Param('id', ParseIntPipe) id: number) {
     return this.userService.remove(id);
   }
 }

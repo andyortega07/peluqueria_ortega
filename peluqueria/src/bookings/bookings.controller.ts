@@ -10,7 +10,7 @@ import {
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingService } from './bookings.service';
-import { ParseBigIntPipe } from '../prisma/parse-bigint.pipe';
+import { ParseIntPipe } from '@nestjs/common';
 
 @Controller('bookings')
 export class BookingController {
@@ -22,7 +22,7 @@ export class BookingController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseBigIntPipe) id: string) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.bookingService.findOne(id);
   }
 
@@ -32,15 +32,12 @@ export class BookingController {
   }
 
   @Patch(':id')
-  update(
-    @Param('id', ParseBigIntPipe) id: string,
-    @Body() dto: UpdateBookingDto,
-  ) {
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateBookingDto) {
     return this.bookingService.update(id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseBigIntPipe) id: string) {
+  remove(@Param('id', ParseIntPipe) id: number) {
     return this.bookingService.remove(id);
   }
 }

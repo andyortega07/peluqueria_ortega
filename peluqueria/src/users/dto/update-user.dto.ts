@@ -13,14 +13,14 @@ export class UpdateUserDto {
   @MinLength(1)
   @MaxLength(100)
   @Matches(/\S/, { message: 'El nombre no puede estar vacío' })
-  firstName?: string;
+  first_name?: string;
 
   @IsOptional()
   @IsString()
   @MinLength(1)
   @MaxLength(100)
   @Matches(/\S/, { message: 'El apellido no puede estar vacío' })
-  lastName?: string;
+  last_name?: string;
 
   @IsOptional()
   @IsEmail()
@@ -34,13 +34,4 @@ export class UpdateUserDto {
     message: 'El teléfono no tiene un formato válido',
   })
   phone?: string | null;
-
-  @IsOptional()
-  @IsString()
-  @MinLength(8)
-  @MaxLength(128)
-  @Matches(/^(?=.*[A-Za-z])(?=.*\d).+$/, {
-    message: 'La contraseña debe incluir letras y números',
-  })
-  password?: string;
 }

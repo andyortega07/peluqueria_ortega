@@ -10,7 +10,7 @@ import {
 import { CreateUserRoleDto } from './dto/create-user-role.dto';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto';
 import { UserRoleService } from './user-roles.service';
-import { ParseBigIntPipe } from '../prisma/parse-bigint.pipe';
+import { ParseIntPipe } from '@nestjs/common';
 
 @Controller('user-roles')
 export class UserRoleController {
@@ -23,8 +23,8 @@ export class UserRoleController {
 
   @Get(':userId/:roleId')
   findOne(
-    @Param('userId', ParseBigIntPipe) userId: string,
-    @Param('roleId', ParseBigIntPipe) roleId: string,
+    @Param('userId', ParseIntPipe) userId: number,
+    @Param('roleId', ParseIntPipe) roleId: number,
   ) {
     return this.userRoleService.findOne([userId, roleId]);
   }
@@ -36,8 +36,8 @@ export class UserRoleController {
 
   @Patch(':userId/:roleId')
   update(
-    @Param('userId', ParseBigIntPipe) userId: string,
-    @Param('roleId', ParseBigIntPipe) roleId: string,
+    @Param('userId', ParseIntPipe) userId: number,
+    @Param('roleId', ParseIntPipe) roleId: number,
     @Body() dto: UpdateUserRoleDto,
   ) {
     return this.userRoleService.update([userId, roleId], dto);
@@ -45,8 +45,8 @@ export class UserRoleController {
 
   @Delete(':userId/:roleId')
   remove(
-    @Param('userId', ParseBigIntPipe) userId: string,
-    @Param('roleId', ParseBigIntPipe) roleId: string,
+    @Param('userId', ParseIntPipe) userId: number,
+    @Param('roleId', ParseIntPipe) roleId: number,
   ) {
     return this.userRoleService.remove([userId, roleId]);
   }

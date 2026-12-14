@@ -10,7 +10,7 @@ import {
 import { CreateAuditLogDto } from './dto/create-audit-log.dto';
 import { UpdateAuditLogDto } from './dto/update-audit-log.dto';
 import { AuditLogService } from './audit-logs.service';
-import { ParseBigIntPipe } from '../prisma/parse-bigint.pipe';
+import { ParseIntPipe } from '@nestjs/common';
 
 @Controller('audit-logs')
 export class AuditLogController {
@@ -22,7 +22,7 @@ export class AuditLogController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseBigIntPipe) id: string) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.auditLogService.findOne(id);
   }
 
@@ -33,14 +33,14 @@ export class AuditLogController {
 
   @Patch(':id')
   update(
-    @Param('id', ParseBigIntPipe) id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateAuditLogDto,
   ) {
     return this.auditLogService.update(id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseBigIntPipe) id: string) {
+  remove(@Param('id', ParseIntPipe) id: number) {
     return this.auditLogService.remove(id);
   }
 }

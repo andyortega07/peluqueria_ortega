@@ -1,5 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Injectable } from '@nestjs/common';
 import { CreateScheduleDto } from './dto/create-schedule.dto';
 import { UpdateScheduleDto } from './dto/update-schedule.dto';
 import { toPrismaData } from '../prisma/prisma-data.mapper';
@@ -14,40 +13,34 @@ export class ScheduleService {
       where: { deleted_at: null },
       orderBy: { id: 'asc' },
       take: 100,
-
     });
   }
 
-  async findOne(id: string) {
-    const record = await this.prisma.schedule.findFirst({
-      where: { id: BigInt(id), deleted_at: null },
-
+  findOne(id: number) {
+    return this.prisma.schedule.findUnique({
+      where: { id: id },
     });
-    if (record === null) throw new NotFoundException('Horario no encontrado');
-    return record;
   }
 
   create(dto: CreateScheduleDto) {
     return this.prisma.schedule.create({
-      data: toPrismaData(dto) as Prisma.ScheduleUncheckedCreateInput,
-
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      data: toPrismaData(dto),
     });
   }
 
-  async update(id: string, dto: UpdateScheduleDto) {
+  update(id: number, dto: UpdateScheduleDto) {
     return this.prisma.schedule.update({
-      where: { id: BigInt(id) },
-      data: toPrismaData(dto) as Prisma.ScheduleUncheckedUpdateInput,
-
+      where: { id: id },
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      data: toPrismaData(dto),
     });
   }
 
-  async remove(id: string) {
-    await this.prisma.schedule.update({
-      where: { id: BigInt(id) },
+  remove(id: number) {
+    return this.prisma.schedule.update({
+      where: { id: id },
       data: { deleted_at: new Date() },
     });
-    return { message: 'Horario eliminado correctamente' };
   }
 }
-

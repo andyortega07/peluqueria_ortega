@@ -24,7 +24,7 @@ export class CreateServiceDto {
   @IsInt()
   @Min(1)
   @Max(1440)
-  durationMinutes!: number;
+  duration_minutes!: number;
 
   @IsString()
   @Matches(/^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/)

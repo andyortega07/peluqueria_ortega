@@ -26,7 +26,7 @@ export class UpdateServiceDto {
   @IsInt()
   @Min(1)
   @Max(1440)
-  durationMinutes?: number;
+  duration_minutes?: number;
 
   @IsOptional()
   @IsString()

@@ -10,7 +10,7 @@ import {
 import { CreateEmployeeServiceDto } from './dto/create-employee-service.dto';
 import { UpdateEmployeeServiceDto } from './dto/update-employee-service.dto';
 import { EmployeeServiceService } from './employee-services.service';
-import { ParseBigIntPipe } from '../prisma/parse-bigint.pipe';
+import { ParseIntPipe } from '@nestjs/common';
 
 @Controller('employee-services')
 export class EmployeeServiceController {
@@ -25,8 +25,8 @@ export class EmployeeServiceController {
 
   @Get(':employeeId/:serviceId')
   findOne(
-    @Param('employeeId', ParseBigIntPipe) employeeId: string,
-    @Param('serviceId', ParseBigIntPipe) serviceId: string,
+    @Param('employeeId', ParseIntPipe) employeeId: number,
+    @Param('serviceId', ParseIntPipe) serviceId: number,
   ) {
     return this.employeeServiceService.findOne([employeeId, serviceId]);
   }
@@ -38,8 +38,8 @@ export class EmployeeServiceController {
 
   @Patch(':employeeId/:serviceId')
   update(
-    @Param('employeeId', ParseBigIntPipe) employeeId: string,
-    @Param('serviceId', ParseBigIntPipe) serviceId: string,
+    @Param('employeeId', ParseIntPipe) employeeId: number,
+    @Param('serviceId', ParseIntPipe) serviceId: number,
     @Body() dto: UpdateEmployeeServiceDto,
   ) {
     return this.employeeServiceService.update([employeeId, serviceId], dto);
@@ -47,8 +47,8 @@ export class EmployeeServiceController {
 
   @Delete(':employeeId/:serviceId')
   remove(
-    @Param('employeeId', ParseBigIntPipe) employeeId: string,
-    @Param('serviceId', ParseBigIntPipe) serviceId: string,
+    @Param('employeeId', ParseIntPipe) employeeId: number,
+    @Param('serviceId', ParseIntPipe) serviceId: number,
   ) {
     return this.employeeServiceService.remove([employeeId, serviceId]);
   }

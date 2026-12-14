@@ -75,7 +75,7 @@ model User {
   last_name     String    @db.VarChar(100)
   email         String    @unique @db.VarChar(255)
   phone         String?   @db.VarChar(30)
-  password_hash String    @db.VarChar(255)
+  password_hash String    @default("") @db.VarChar(255)
   is_active     Boolean   @default(true)
   created_at    DateTime  @default(now()) @db.Timestamptz(6)
   updated_at    DateTime  @updatedAt @db.Timestamptz(6)

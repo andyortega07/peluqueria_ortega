@@ -10,7 +10,7 @@ import {
 import { CreatePaymentDto } from './dto/create-payment.dto';
 import { UpdatePaymentDto } from './dto/update-payment.dto';
 import { PaymentService } from './payments.service';
-import { ParseBigIntPipe } from '../prisma/parse-bigint.pipe';
+import { ParseIntPipe } from '@nestjs/common';
 
 @Controller('payments')
 export class PaymentController {
@@ -22,7 +22,7 @@ export class PaymentController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseBigIntPipe) id: string) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.paymentService.findOne(id);
   }
 
@@ -32,15 +32,12 @@ export class PaymentController {
   }
 
   @Patch(':id')
-  update(
-    @Param('id', ParseBigIntPipe) id: string,
-    @Body() dto: UpdatePaymentDto,
-  ) {
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdatePaymentDto) {
     return this.paymentService.update(id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseBigIntPipe) id: string) {
+  remove(@Param('id', ParseIntPipe) id: number) {
     return this.paymentService.remove(id);
   }
 }

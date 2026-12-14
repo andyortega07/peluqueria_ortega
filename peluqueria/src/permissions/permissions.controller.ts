@@ -10,7 +10,7 @@ import {
 import { CreatePermissionDto } from './dto/create-permission.dto';
 import { UpdatePermissionDto } from './dto/update-permission.dto';
 import { PermissionService } from './permissions.service';
-import { ParseBigIntPipe } from '../prisma/parse-bigint.pipe';
+import { ParseIntPipe } from '@nestjs/common';
 
 @Controller('permissions')
 export class PermissionController {
@@ -22,7 +22,7 @@ export class PermissionController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseBigIntPipe) id: string) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.permissionService.findOne(id);
   }
 
@@ -33,14 +33,14 @@ export class PermissionController {
 
   @Patch(':id')
   update(
-    @Param('id', ParseBigIntPipe) id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdatePermissionDto,
   ) {
     return this.permissionService.update(id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseBigIntPipe) id: string) {
+  remove(@Param('id', ParseIntPipe) id: number) {
     return this.permissionService.remove(id);
   }
 }

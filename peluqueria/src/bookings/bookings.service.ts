@@ -1,5 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Injectable } from '@nestjs/common';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { toPrismaData } from '../prisma/prisma-data.mapper';
@@ -14,40 +13,34 @@ export class BookingService {
       where: { deleted_at: null },
       orderBy: { id: 'asc' },
       take: 100,
-
     });
   }
 
-  async findOne(id: string) {
-    const record = await this.prisma.booking.findFirst({
-      where: { id: BigInt(id), deleted_at: null },
-
+  findOne(id: number) {
+    return this.prisma.booking.findUnique({
+      where: { id: id },
     });
-    if (record === null) throw new NotFoundException('Reserva no encontrado');
-    return record;
   }
 
   create(dto: CreateBookingDto) {
     return this.prisma.booking.create({
-      data: toPrismaData(dto) as Prisma.BookingUncheckedCreateInput,
-
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      data: toPrismaData(dto),
     });
   }
 
-  async update(id: string, dto: UpdateBookingDto) {
+  update(id: number, dto: UpdateBookingDto) {
     return this.prisma.booking.update({
-      where: { id: BigInt(id) },
-      data: toPrismaData(dto) as Prisma.BookingUncheckedUpdateInput,
-
+      where: { id: id },
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      data: toPrismaData(dto),
     });
   }
 
-  async remove(id: string) {
-    await this.prisma.booking.update({
-      where: { id: BigInt(id) },
+  remove(id: number) {
+    return this.prisma.booking.update({
+      where: { id: id },
       data: { deleted_at: new Date() },
     });
-    return { message: 'Reserva eliminado correctamente' };
   }
 }
-

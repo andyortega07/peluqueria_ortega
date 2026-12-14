@@ -1,8 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Injectable } from '@nestjs/common';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
-import { toPrismaData } from '../prisma/prisma-data.mapper';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -10,39 +8,27 @@ export class RoleService {
   constructor(private readonly prisma: PrismaService) {}
 
   findAll() {
-    return this.prisma.role.findMany({
-      where: { deleted_at: null },
-      orderBy: { id: 'asc' },
-      take: 100,
-    });
+    return this.prisma.role.findMany();
   }
 
-  async findOne(id: string) {
-    const role = await this.prisma.role.findFirst({
-      where: { id: BigInt(id), deleted_at: null },
-    });
-    if (role === null) throw new NotFoundException('Rol no encontrado');
-    return role;
+  findOne(id: number) {
+    return this.prisma.role.findUnique({ where: { id: id } });
   }
 
   create(dto: CreateRoleDto) {
     return this.prisma.role.create({
-      data: toPrismaData(dto) as Prisma.RoleUncheckedCreateInput,
+      data: dto,
     });
   }
 
-  async update(id: string, dto: UpdateRoleDto) {
+  update(id: number, dto: UpdateRoleDto) {
     return this.prisma.role.update({
-      where: { id: BigInt(id) },
-      data: toPrismaData(dto) as Prisma.RoleUncheckedUpdateInput,
+      where: { id: id },
+      data: dto,
     });
   }
 
-  async remove(id: string) {
-    await this.prisma.role.update({
-      where: { id: BigInt(id) },
-      data: { deleted_at: new Date() },
-    });
-    return { message: 'Rol eliminado correctamente' };
+  remove(id: number) {
+    return this.prisma.role.delete({ where: { id: id } });
   }
 }
