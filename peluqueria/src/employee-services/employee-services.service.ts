@@ -28,7 +28,7 @@ export class EmployeeServiceService {
       },
       include: { employee: true, service: true },
     });
-    if (!record) throw new NotFoundException('Servicio del empleado no encontrado');
+    if (record === null) throw new NotFoundException('Servicio del empleado no encontrado');
     return record;
   }
 

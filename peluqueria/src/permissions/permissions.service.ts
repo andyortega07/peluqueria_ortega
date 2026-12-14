@@ -21,7 +21,7 @@ export class PermissionService {
     const record = await this.prisma.permission.findFirst({
       where: { id: BigInt(id), deleted_at: null }
     });
-    if (!record) throw new NotFoundException('Permiso no encontrado');
+    if (record === null) throw new NotFoundException('Permiso no encontrado');
     return record;
   }
 

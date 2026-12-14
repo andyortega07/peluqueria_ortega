@@ -28,7 +28,7 @@ export class AuditLogService {
             actor_employee: true,
           }
     });
-    if (!record) throw new NotFoundException('Registro de auditoría no encontrado');
+    if (record === null) throw new NotFoundException('Registro de auditoría no encontrado');
     return record;
   }
 

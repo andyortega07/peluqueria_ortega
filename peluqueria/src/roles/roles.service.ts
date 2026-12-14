@@ -21,7 +21,7 @@ export class RoleService {
     const role = await this.prisma.role.findFirst({
       where: { id: BigInt(id), deleted_at: null },
     });
-    if (!role) throw new NotFoundException('Rol no encontrado');
+    if (role === null) throw new NotFoundException('Rol no encontrado');
     return role;
   }
 

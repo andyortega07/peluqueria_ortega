@@ -31,7 +31,7 @@ export class EmployeeService {
             schedules: true,
           }
     });
-    if (!record) throw new NotFoundException('Empleado no encontrado');
+    if (record === null) throw new NotFoundException('Empleado no encontrado');
     return record;
   }
 

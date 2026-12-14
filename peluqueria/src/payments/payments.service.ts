@@ -23,7 +23,7 @@ export class PaymentService {
       where: { id: BigInt(id), deleted_at: null },
       include: { booking: true }
     });
-    if (!record) throw new NotFoundException('Pago no encontrado');
+    if (record === null) throw new NotFoundException('Pago no encontrado');
     return record;
   }
 

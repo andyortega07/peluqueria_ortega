@@ -23,7 +23,7 @@ export class ScheduleService {
       where: { id: BigInt(id), deleted_at: null },
       include: { employee: true }
     });
-    if (!record) throw new NotFoundException('Horario no encontrado');
+    if (record === null) throw new NotFoundException('Horario no encontrado');
     return record;
   }
 

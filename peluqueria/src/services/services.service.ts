@@ -23,7 +23,7 @@ export class ServiceService {
       where: { id: BigInt(id), deleted_at: null },
       include: { employee_services: { include: { employee: true } } }
     });
-    if (!record) throw new NotFoundException('Servicio no encontrado');
+    if (record === null) throw new NotFoundException('Servicio no encontrado');
     return record;
   }
 

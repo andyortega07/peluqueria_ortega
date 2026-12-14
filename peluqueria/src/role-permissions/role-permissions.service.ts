@@ -28,7 +28,7 @@ export class RolePermissionService {
       },
       include: { role: true, permission: true },
     });
-    if (!record) throw new NotFoundException('Permiso del rol no encontrado');
+    if (record === null) throw new NotFoundException('Permiso del rol no encontrado');
     return record;
   }
 

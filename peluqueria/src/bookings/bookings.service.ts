@@ -35,7 +35,7 @@ export class BookingService {
             rescheduled_to: true,
           }
     });
-    if (!record) throw new NotFoundException('Reserva no encontrado');
+    if (record === null) throw new NotFoundException('Reserva no encontrado');
     return record;
   }
 

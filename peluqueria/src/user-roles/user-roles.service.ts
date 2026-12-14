@@ -38,7 +38,7 @@ export class UserRoleService {
       assigned_by_employee: true,
     },
     });
-    if (!record) throw new NotFoundException('Asignación de rol de usuario no encontrado');
+    if (record === null) throw new NotFoundException('Asignación de rol de usuario no encontrado');
     return record;
   }
 
