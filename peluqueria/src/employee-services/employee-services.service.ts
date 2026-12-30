@@ -15,6 +15,13 @@ export class EmployeeServiceService {
     });
   }
 
+  findServicesForEmployee(employeeId: number) {
+    return this.prisma.employeeService.findMany({
+      where: { employee_id: employeeId },
+      include: { service: true },
+    });
+  }
+
   findOne(ids: number[]) {
     const [firstId, secondId] = ids;
     return this.prisma.employeeService.findUnique({

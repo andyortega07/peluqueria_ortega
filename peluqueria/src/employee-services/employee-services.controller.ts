@@ -23,6 +23,13 @@ export class EmployeeServiceController {
     return this.employeeServiceService.findAll();
   }
 
+  @Get('employee/:employeeId')
+  findServicesForEmployee(
+    @Param('employeeId', ParseIntPipe) employeeId: number,
+  ) {
+    return this.employeeServiceService.findServicesForEmployee(employeeId);
+  }
+
   @Get(':employeeId/:serviceId')
   findOne(
     @Param('employeeId', ParseIntPipe) employeeId: number,

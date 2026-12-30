@@ -24,7 +24,6 @@ export class EmployeeService {
 
   create(dto: CreateEmployeeDto) {
     return this.prisma.employee.create({
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       data: toPrismaData(dto),
     });
   }
@@ -32,7 +31,6 @@ export class EmployeeService {
   update(id: number, dto: UpdateEmployeeDto) {
     return this.prisma.employee.update({
       where: { id: id },
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       data: toPrismaData(dto),
     });
   }
